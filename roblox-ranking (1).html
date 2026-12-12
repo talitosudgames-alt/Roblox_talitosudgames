@@ -1,0 +1,1311 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Roblox Ranking</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --card: #181824;
+    --border: #2a2a3a;
+    --text: #f5f5f7;
+    --muted: #8e8e93;
+    --accent: #a78bfa;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', system-ui, sans-serif;
+    min-height: 100vh;
+    background-image:
+      radial-gradient(ellipse at 15% 0%, rgba(167,139,250,0.12) 0%, transparent 45%),
+      radial-gradient(ellipse at 85% 100%, rgba(255,45,85,0.08) 0%, transparent 45%);
+  }
+
+  /* ===== HEADER ===== */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(10,10,15,0.85);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
+    padding: 0.9rem 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+  header h1 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1.35rem;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    background: linear-gradient(135deg, #ff2d55, #a78bfa, #30d158);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    white-space: nowrap;
+  }
+  .header-actions {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-left: auto;
+    align-items: center;
+  }
+  .btn {
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 0.45rem 0.85rem;
+    border-radius: 10px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+  .btn:hover { background: #222233; border-color: #3a3a4a; }
+  .btn.primary { background: var(--accent); color: #0a0a0f; border-color: transparent; }
+  .btn.primary:hover { filter: brightness(1.1); }
+  .btn.danger:hover { border-color: #ff2d55; color: #ff2d55; }
+
+  /* View toggle */
+  .view-toggle {
+    display: flex;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .view-toggle button {
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    padding: 0.4rem 0.7rem;
+    cursor: pointer;
+    font-size: 0.85rem;
+    transition: all 0.15s;
+  }
+  .view-toggle button.active {
+    background: #2a2a3a;
+    color: var(--text);
+  }
+
+  /* ===== MAIN ===== */
+  main {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 1.5rem 1.25rem 4rem;
+  }
+
+  /* Category section */
+  .category {
+    margin-bottom: 2.25rem;
+  }
+  .cat-header {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 0.85rem;
+    flex-wrap: wrap;
+  }
+  .cat-color {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .cat-name {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .cat-name:hover { opacity: 0.8; }
+  .cat-count {
+    font-size: 0.75rem;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .cat-actions {
+    margin-left: auto;
+    display: flex;
+    gap: 0.35rem;
+    opacity: 0.5;
+    transition: opacity 0.15s;
+  }
+  .category:hover .cat-actions { opacity: 1; }
+  .cat-actions button {
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 0.85rem;
+    padding: 0.25rem 0.4rem;
+    border-radius: 6px;
+  }
+  .cat-actions button:hover { background: #222233; color: var(--text); }
+
+  /* ===== GRID VIEW ===== */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 1rem;
+    min-height: 60px;
+    padding: 0.4rem;
+    border-radius: 14px;
+    transition: background 0.2s, outline 0.2s;
+  }
+  .grid.drag-over {
+    background: rgba(167,139,250,0.08);
+    outline: 2px dashed var(--accent);
+    outline-offset: 3px;
+  }
+  .game-card {
+    background: var(--card);
+    border-radius: 12px;
+    overflow: hidden;
+    text-decoration: none;
+    color: inherit;
+    border: 2px solid transparent;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    cursor: grab;
+    user-select: none;
+    transition: transform 0.15s, box-shadow 0.15s, opacity 0.15s, border-color 0.15s;
+  }
+  .game-card:active { cursor: grabbing; }
+  .game-card.dragging { opacity: 0.35; transform: scale(0.96); }
+  .game-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 24px rgba(0,0,0,0.4);
+  }
+  .game-card img {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    background: #1c1c28;
+    pointer-events: none;
+  }
+  .game-card .info {
+    padding: 0.6rem 0.7rem;
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    flex: 1;
+  }
+  .game-card h3 {
+    font-size: 0.82rem;
+    font-weight: 600;
+    line-height: 1.25;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    flex: 1;
+  }
+
+  /* ===== LIST VIEW (Spotify-like) ===== */
+  body.view-list .grid {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 0.25rem 0;
+  }
+  body.view-list .game-card {
+    flex-direction: row;
+    align-items: center;
+    border-radius: 8px;
+    border: none;
+    background: transparent;
+    padding: 0.35rem 0.6rem;
+    gap: 0.85rem;
+  }
+  body.view-list .game-card:hover {
+    transform: none;
+    box-shadow: none;
+    background: rgba(255,255,255,0.06);
+  }
+  body.view-list .game-card img {
+    width: 48px;
+    height: 48px;
+    aspect-ratio: 1;
+    border-radius: 6px;
+    flex-shrink: 0;
+  }
+  body.view-list .game-card .info {
+    padding: 0;
+    flex: 1;
+  }
+  body.view-list .game-card h3 {
+    font-size: 0.95rem;
+    -webkit-line-clamp: 1;
+    font-weight: 500;
+  }
+  body.view-list .game-card .idx {
+    display: block;
+    width: 28px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.85rem;
+    font-weight: 500;
+    flex-shrink: 0;
+  }
+  body.view-list .game-card:hover .idx { color: var(--text); }
+
+  /* Index number only in list view */
+  .game-card .idx { display: none; }
+  body.view-list .game-card .idx { display: block; }
+
+  /* Move button */
+  .move-btn {
+    flex-shrink: 0;
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-size: 1rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: all 0.12s;
+  }
+  .game-card:hover .move-btn { opacity: 1; }
+  .move-btn:hover { background: #2a2a3a; color: #fff; }
+  body.view-list .move-btn { opacity: 0.4; }
+  body.view-list .game-card:hover .move-btn { opacity: 1; }
+
+  /* ===== MENUS ===== */
+  .popup-menu {
+    position: fixed;
+    z-index: 200;
+    background: #1c1c28;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 0.35rem;
+    box-shadow: 0 14px 36px rgba(0,0,0,0.65);
+    min-width: 180px;
+    display: none;
+    max-height: 70vh;
+    overflow-y: auto;
+  }
+  .popup-menu.open { display: block; }
+  .popup-menu button {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    border: none;
+    color: var(--text);
+    padding: 0.5rem 0.75rem;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.12s;
+  }
+  .popup-menu button:hover { background: #2a2a3a; }
+  .popup-menu .sep {
+    height: 1px;
+    background: var(--border);
+    margin: 0.3rem 0;
+  }
+  .popup-menu .label {
+    font-size: 0.7rem;
+    color: var(--muted);
+    padding: 0.35rem 0.75rem 0.15rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  /* ===== MODAL ===== */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    z-index: 300;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.5rem;
+    width: 100%;
+    max-width: 380px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+  }
+  .modal h2 {
+    font-size: 1.15rem;
+    margin-bottom: 1rem;
+    font-weight: 700;
+  }
+  .modal label {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-bottom: 0.3rem;
+    font-weight: 600;
+  }
+  .modal input[type="text"] {
+    width: 100%;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.6rem 0.85rem;
+    color: var(--text);
+    font-size: 0.95rem;
+    margin-bottom: 1rem;
+    outline: none;
+  }
+  .modal input[type="text"]:focus { border-color: var(--accent); }
+  .color-row {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.25rem;
+  }
+  .color-swatch {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 3px solid transparent;
+    cursor: pointer;
+    transition: transform 0.12s;
+  }
+  .color-swatch:hover { transform: scale(1.12); }
+  .color-swatch.selected { border-color: #fff; }
+  .modal-actions {
+    display: flex;
+    gap: 0.5rem;
+    justify-content: flex-end;
+  }
+
+  /* Empty state */
+  .empty {
+    color: var(--muted);
+    font-size: 0.85rem;
+    padding: 1.5rem;
+    text-align: center;
+    border: 1px dashed var(--border);
+    border-radius: 12px;
+  }
+
+  footer {
+    text-align: center;
+    padding: 1rem;
+    color: var(--muted);
+    font-size: 0.75rem;
+  }
+
+  @media (max-width: 560px) {
+    body:not(.view-list) .grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.7rem;
+    }
+    header h1 { font-size: 1.1rem; }
+  }
+
+  /* ===== ADD GAME / TOAST ===== */
+  .modal textarea, .modal select {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 0.6rem 0.75rem;
+    font-family: inherit;
+    font-size: 0.85rem;
+    margin-bottom: 0.9rem;
+    outline: none;
+  }
+  .modal textarea { resize: vertical; min-height: 110px; }
+  .modal textarea:focus, .modal select:focus { border-color: var(--accent); }
+  .add-hint { font-size: 0.75rem; color: var(--muted); margin: -0.4rem 0 0.9rem; line-height: 1.4; min-height: 1em; }
+  .add-hint.err { color: #ff6b6b; }
+  #toast {
+    position: fixed; left: 50%; bottom: 1.5rem; transform: translate(-50%, 20px);
+    background: #222233; border: 1px solid var(--border); color: var(--text);
+    padding: 0.6rem 0.9rem; border-radius: 12px; font-size: 0.85rem; font-weight: 500;
+    display: flex; align-items: center; gap: 0.75rem; z-index: 200;
+    opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5); max-width: calc(100vw - 2rem);
+  }
+  #toast.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+  #toast .btn { padding: 0.25rem 0.6rem; }
+  #gh-modal input {
+    width: 100%; background: var(--surface); border: 1px solid var(--border); color: var(--text);
+    border-radius: 10px; padding: 0.6rem 0.75rem; font-family: inherit; font-size: 0.85rem;
+    margin-bottom: 0.9rem; outline: none;
+  }
+  #gh-modal input:focus { border-color: var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <h1>ROBLOX RANKING</h1>
+  <div class="header-actions">
+    <div class="view-toggle" title="Mudar visualização">
+      <button id="btn-grid" class="active" data-view="grid">▦ Grade</button>
+      <button id="btn-list" data-view="list">☰ Lista</button>
+    </div>
+    <button class="btn primary" id="btn-add-game">+ Adicionar jogo</button>
+    <button class="btn" id="btn-new-cat">+ Nova categoria</button>
+    <button class="btn" id="btn-export">📋 Exportar</button>
+    <button class="btn" id="btn-download">⬇ Baixar HTML</button>
+    <button class="btn primary" id="btn-publish">🚀 Publicar no GitHub</button>
+    <button class="btn" id="btn-gh-cfg" title="Configurar GitHub">⚙</button>
+    <button class="btn danger" id="btn-reset">↺ Reset</button>
+  </div>
+</header>
+
+<main id="main"></main>
+<footer>Arraste os jogos • ⋮ para mover • Clique no nome da categoria para editar</footer>
+
+<!-- Move menu -->
+<div class="popup-menu" id="move-menu">
+  <div class="label">Mover para</div>
+  <div id="move-targets"></div>
+  <div class="sep"></div>
+  <button data-action="open">🔗 Abrir no Roblox</button>
+  <button data-action="rename">✏️ Renomear jogo</button>
+  <button data-action="remove" style="color:#ff6b6b">🗑️ Remover jogo</button>
+</div>
+
+<!-- Category menu -->
+<div class="popup-menu" id="cat-menu">
+  <button data-action="rename">✏️ Renomear</button>
+  <button data-action="color">🎨 Mudar cor</button>
+  <div class="sep"></div>
+  <button data-action="delete" style="color:#ff6b6b">🗑️ Excluir categoria</button>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <h2 id="modal-title">Nova categoria</h2>
+    <label>Nome</label>
+    <input type="text" id="modal-name" placeholder="Ex: Favoritos, Horríveis..." maxlength="40" autocomplete="off">
+    <label>Cor</label>
+    <div class="color-row" id="color-row"></div>
+    <div class="modal-actions">
+      <button class="btn" id="modal-cancel">Cancelar</button>
+      <button class="btn primary" id="modal-save">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add game modal -->
+<div class="modal-overlay" id="add-modal">
+  <div class="modal">
+    <h2>Adicionar jogos</h2>
+    <label>Links do Roblox (um por linha)</label>
+    <textarea id="add-links" placeholder="https://www.roblox.com/games/6516141723/DOORS"></textarea>
+    <label>Categoria</label>
+    <select id="add-cat"></select>
+    <div class="add-hint" id="add-hint">Cole um ou vários links de jogos. Nome e capa são buscados automaticamente.</div>
+    <div class="modal-actions">
+      <button class="btn" id="add-cancel">Cancelar</button>
+      <button class="btn primary" id="add-save">Adicionar</button>
+    </div>
+  </div>
+</div>
+<!-- GitHub modal -->
+<div class="modal-overlay" id="gh-modal">
+  <div class="modal">
+    <h2>Publicar no GitHub</h2>
+    <label>Repositório (usuario/nome)</label>
+    <input type="text" id="gh-repo" placeholder="seuusuario/roblox-ranking" autocomplete="off">
+    <label>Branch</label>
+    <input type="text" id="gh-branch" placeholder="main" autocomplete="off">
+    <label>Arquivo</label>
+    <input type="text" id="gh-path" placeholder="index.html" autocomplete="off">
+    <label>Token de acesso (fica salvo só neste navegador)</label>
+    <input type="password" id="gh-token" placeholder="github_pat_..." autocomplete="off">
+    <div class="modal-actions">
+      <button class="btn" id="gh-cancel">Cancelar</button>
+      <button class="btn primary" id="gh-save">Salvar e publicar</button>
+    </div>
+  </div>
+</div>
+<div id="toast"><span id="toast-msg"></span><button class="btn" id="toast-act" style="display:none"></button></div>
+<script id="app-script">
+const COLORS = [
+  '#ff2d55','#30d158','#ff9f0a','#a78bfa','#64d2ff',
+  '#ff6b6b','#ffd60a','#bf5af2','#40c8e0','#ac8e68',
+  '#ff375f','#32d74b','#ff9f0a','#5e5ce6','#ff453a'
+];
+
+/*DEFAULT_START*/const DEFAULT = {
+  categories: [
+    { id: 'omagah', name: 'OMAGAH', color: '#ff2d55' },
+    { id: 'good', name: 'GOOD', color: '#30d158' },
+    { id: 'meh', name: 'MEH', color: '#ff9f0a' }
+  ],
+  games: {
+    omagah: [
+      {id:"138837502355157", title:"Grace", url:"https://www.roblox.com/pt/games/138837502355157/Grace", icon:"https://tr.rbxcdn.com/180DAY-a4174c83b68941961de80e2fb5328a78/512/512/Image/Png/noFilter"},
+      {id:"18687417158", title:"Forsaken", url:"https://www.roblox.com/pt/games/18687417158/Forsaken", icon:"https://tr.rbxcdn.com/180DAY-612bff2d8e5d47bcea9e8bacbde8e45b/512/512/Image/Png/noFilter"},
+      {id:"9872472334", title:"Evade", url:"https://www.roblox.com/pt/games/9872472334/Evade", icon:"https://tr.rbxcdn.com/180DAY-bf95a86e5f5e37bf61a5f33401e95deb/512/512/Image/Png/noFilter"},
+      {id:"15759624093", title:"Blood Sweat And Pixels BETA", url:"https://www.roblox.com/pt/games/15759624093/Blood-Sweat-and-Pixels-BETA", icon:"https://tr.rbxcdn.com/180DAY-6442055eaa4344860289688b82b4624b/512/512/Image/Png/noFilter"},
+      {id:"14044547200", title:"Untitled Tag Game", url:"https://www.roblox.com/pt/games/14044547200/untitled-tag-game", icon:"https://tr.rbxcdn.com/180DAY-12a5821b18edd76cba9d1955a8d8858a/512/512/Image/Png/noFilter"},
+      {id:"7491927311", title:"Undertale Test Place Reborn", url:"https://www.roblox.com/pt/games/7491927311/Undertale-Test-Place-Reborn", icon:"https://tr.rbxcdn.com/180DAY-921cb1dfce9fcc20231bb6ffdab88d64/512/512/Image/Png/noFilter"},
+      {id:"6516141723", title:"DOORS", url:"https://www.roblox.com/pt/games/6516141723/DOORS", icon:"https://tr.rbxcdn.com/180DAY-162de85b0d395c94c02f367b52dc5ddd/512/512/Image/Png/noFilter"},
+      {id:"10277607801", title:"Apeirophobia", url:"https://www.roblox.com/pt/games/10277607801/Apeirophobia", icon:"https://tr.rbxcdn.com/180DAY-62d2edbcbadc9aeb5fe55e5c7c313457/512/512/Image/Png/noFilter"},
+      {id:"6648893133", title:"Breaking Point 2", url:"https://www.roblox.com/pt/games/6648893133/Breaking-Point-2", icon:"https://tr.rbxcdn.com/180DAY-f56a2776144ca84581108cf83b800eb8/512/512/Image/Png/noFilter"},
+      {id:"15180042075", title:"Fruit Game", url:"https://www.roblox.com/pt/games/15180042075/Fruit-Game", icon:"https://tr.rbxcdn.com/180DAY-7bdf7d3f54051006348aebcd143a1654/512/512/Image/Png/noFilter"},
+      {id:"132287558697665", title:"The Powder Box", url:"https://www.roblox.com/pt/games/132287558697665/The-Powder-Box", icon:"https://tr.rbxcdn.com/180DAY-74210df6ccfe84201bf2efe8a9ca885e/512/512/Image/Png/noFilter"},
+      {id:"12411473842", title:"Pressure", url:"https://www.roblox.com/pt/games/12411473842/Pressure", icon:"https://tr.rbxcdn.com/180DAY-413a6103b2e842286c73a711650e9a7d/512/512/Image/Png/noFilter"},
+      {id:"16166423027", title:"Untitled Parkour Game", url:"https://www.roblox.com/pt/games/16166423027/Untitled-Parkour-Game", icon:"https://tr.rbxcdn.com/180DAY-38f371e74f520e127c302835b7eefbb0/512/512/Image/Png/noFilter"},
+      {id:"6520999642", title:"Basically FNF Remix", url:"https://www.roblox.com/pt/games/6520999642/Basically-FNF-Remix", icon:"https://tr.rbxcdn.com/180DAY-a9397d9cba9d21ee56853e2f9516b8db/512/512/Image/Png/noFilter"},
+      {id:"10449761463", title:"The Strongest Battlegrounds", url:"https://www.roblox.com/pt/games/10449761463/The-Strongest-Battlegrounds", icon:"https://tr.rbxcdn.com/180DAY-7b7874f4274e0a0ea39a3957c419d7ff/512/512/Image/Png/noFilter"},
+      {id:"6678877691", title:"ZO SAMURAI SWORD FIGHTING", url:"https://www.roblox.com/pt/games/6678877691/ZO-SAMURAI-SWORD-FIGHTING", icon:"https://tr.rbxcdn.com/180DAY-dcfa8bc05fcecc8d6d0cf4066ba38b39/512/512/Image/Png/noFilter"},
+      {id:"11684369582", title:"I Wanna Test The Game", url:"https://www.roblox.com/pt/games/11684369582/I-Wanna-Test-The-Game", icon:"https://tr.rbxcdn.com/180DAY-fe8b2cf5c356675619f27cae66d5e1eb/512/512/Image/Png/noFilter"},
+      {id:"155615604", title:"Prison Life", url:"https://www.roblox.com/pt/games/155615604/Prison-Life", icon:"https://tr.rbxcdn.com/180DAY-fee67c1f98361eac15c13f80b03592ae/512/512/Image/Png/noFilter"},
+      {id:"16029650802", title:"Bodega Do Bira", url:"https://www.roblox.com/pt/games/16029650802/Bodega-do-Bira", icon:"https://tr.rbxcdn.com/180DAY-ab9aa20abe70c120528e94ea6524f70d/512/512/Image/Png/noFilter"},
+      {id:"13140432734", title:"Kapis Rock And Roll", url:"https://www.roblox.com/pt/games/13140432734/Kapis-Rock-and-Roll", icon:"https://tr.rbxcdn.com/180DAY-ad14e9faa66d110f9284fb1a2bca36fe/512/512/Image/Png/noFilter"},
+      {id:"79454007962937", title:"AI Judge", url:"https://www.roblox.com/pt/games/79454007962937/AI-Judge", icon:"https://tr.rbxcdn.com/180DAY-8f6ff13b7006863061346e1b3809de9d/512/512/Image/Png/noFilter"},
+      {id:"5289509545", title:"Gacha Online RP", url:"https://www.roblox.com/pt/games/5289509545/Gacha-Online-RP", icon:"https://tr.rbxcdn.com/180DAY-b0716f49716d1c9cc4d29c85b233c5c8/512/512/Image/Png/noFilter"},
+      {id:"17813692689", title:"Journey To Heaven", url:"https://www.roblox.com/pt/games/17813692689/Journey-to-Heaven", icon:"https://tr.rbxcdn.com/180DAY-9b6b9c078272fd8bd721b79ad7abc26d/512/512/Image/Png/noFilter"},
+      {id:"99567941238278", title:"Ink Game", url:"https://www.roblox.com/pt/games/99567941238278/Ink-Game", icon:"https://tr.rbxcdn.com/180DAY-50ec6b6ee042373ee5957ac6ab563ef0/512/512/Image/Png/noFilter"},
+      {id:"12575746953", title:"Prank Your Mom", url:"https://www.roblox.com/pt/games/12575746953/Prank-your-mom", icon:"https://tr.rbxcdn.com/180DAY-ae0ddfb6ca47ae07b877906b959ddf15/512/512/Image/Png/noFilter"},
+      {id:"15628048556", title:"Five Nights At Freddys 2 REIMAGINED", url:"https://www.roblox.com/pt/games/15628048556/Five-Nights-at-Freddys-2-REIMAGINED", icon:"https://tr.rbxcdn.com/180DAY-e6eaa648608f2e2b94f33805a2777d8a/512/512/Image/Png/noFilter"}
+    ],
+    good: [
+      {id:"13924946576", title:"Dingus", url:"https://www.roblox.com/games/13924946576/dingus", icon:"https://tr.rbxcdn.com/180DAY-54f181973fdbb94ddff3f9ea67b0aa94/512/512/Image/Png/noFilter"},
+      {id:"621129760", title:"KAT", url:"https://www.roblox.com/games/621129760/KAT", icon:"https://tr.rbxcdn.com/180DAY-731bbc8c84a7efcc364a9bccf3c79e2f/512/512/Image/Png/noFilter"},
+      {id:"13202136883", title:"Wavedash", url:"https://www.roblox.com/games/13202136883/Wavedash", icon:"https://tr.rbxcdn.com/180DAY-afa344176a3a590d7a6660e57937e3d5/512/512/Image/Png/noFilter"},
+      {id:"16154918775", title:"BUCKSHOT", url:"https://www.roblox.com/games/16154918775/BUCKSHOT", icon:"https://tr.rbxcdn.com/180DAY-e7bc34324a6d44e513daac6b30e3c68b/512/512/Image/Png/noFilter"},
+      {id:"740581668", title:"Glass", url:"https://www.roblox.com/games/740581668/Glass", icon:"https://tr.rbxcdn.com/180DAY-2fc7e28f3bc07f66aad8a51f193b8534/512/512/Image/Png/noFilter"},
+      {id:"13717130956", title:"Anti Gravity", url:"https://www.roblox.com/games/13717130956/Anti-Gravity", icon:"https://tr.rbxcdn.com/180DAY-d1f4998e7ceefe5d1caeab79a9b88356/512/512/Image/Png/noFilter"},
+      {id:"15316683107", title:"Nearly Impossible Obby", url:"https://www.roblox.com/games/15316683107/Nearly-Impossible-Obby", icon:"https://tr.rbxcdn.com/180DAY-86bd9852cd51ed65ee6277390bf21fc6/512/512/Image/Png/noFilter"},
+      {id:"13831863192", title:"Neko Infection", url:"https://www.roblox.com/games/13831863192/Neko-Infection", icon:"https://tr.rbxcdn.com/180DAY-39c13dfcbcda29ab4f27d2eab09346aa/512/512/Image/Png/noFilter"},
+      {id:"12828227139", title:"War Machines", url:"https://www.roblox.com/games/12828227139/War-Machines", icon:"https://tr.rbxcdn.com/180DAY-423dc8575a5f667bdb64a7dc4defa587/512/512/Image/Png/noFilter"},
+      {id:"8286149869", title:"Therapy", url:"https://www.roblox.com/games/8286149869/therapy", icon:"https://tr.rbxcdn.com/180DAY-e65728c587d60fc705c6af380aa1b012/512/512/Image/Png/noFilter"},
+      {id:"155382109", title:"Survive And Kill The Killers In Area 51", url:"https://www.roblox.com/games/155382109/Survive-and-Kill-the-Killers-in-Area-51", icon:"https://tr.rbxcdn.com/180DAY-dbb2097d1c0e4680939013f06c49025e/512/512/Image/Png/noFilter"},
+      {id:"116495829188952", title:"Dead Rails", url:"https://www.roblox.com/games/116495829188952/Dead-Rails", icon:"https://tr.rbxcdn.com/180DAY-692c33a69a3a4b6a4a372ea763731a66/512/512/Image/Png/noFilter"},
+      {id:"6813414321", title:"ROBLOX NPCs Are Becoming Smart", url:"https://www.roblox.com/games/6813414321/ROBLOX-NPCs-are-becoming-smart", icon:"https://tr.rbxcdn.com/180DAY-cd34576617de72ac504a253838f8b897/512/512/Image/Png/noFilter"},
+      {id:"12826178482", title:"GODS WILL", url:"https://www.roblox.com/games/12826178482/GODS-WILL", icon:"https://tr.rbxcdn.com/180DAY-69896c0ef7014fe2eb3ac4e66647ed5a/512/512/Image/Png/noFilter"},
+      {id:"9808430159", title:"Scan Test DEMO", url:"https://www.roblox.com/games/9808430159/Scan-Test-DEMO", icon:"https://tr.rbxcdn.com/180DAY-de2228f75f156d1f50958025528660cc/512/512/Image/Png/noFilter"},
+      {id:"124888106410202", title:"Glide To Hell Obby", url:"https://www.roblox.com/games/124888106410202/Glide-To-Hell-Obby", icon:"https://tr.rbxcdn.com/180DAY-5339f9edd743991896f910f29e2bce0a/512/512/Image/Png/noFilter"},
+      {id:"10118559731", title:"Nicos Nextbots", url:"https://www.roblox.com/pt/games/10118559731/nicos-nextbots", icon:"https://tr.rbxcdn.com/180DAY-6cfd96fd875014c6bcabdfba3c6d0acf/512/512/Image/Png/noFilter"}
+    ],
+    meh: [
+      {id:"15002061926", title:"Death Ball", url:"https://www.roblox.com/games/15002061926/Death-Ball", icon:"https://tr.rbxcdn.com/180DAY-5457ad07283d342f73296e63c3d6c783/512/512/Image/Png/noFilter"},
+      {id:"4522347649", title:"FREE ADMIN", url:"https://www.roblox.com/pt/games/4522347649/FREE-ADMIN", icon:"https://tr.rbxcdn.com/180DAY-f03bc1c0236d0767c2705f3a63d69ebb/512/512/Image/Png/noFilter"},
+      {id:"14184086618", title:"Obby But You're On A Bike", url:"https://www.roblox.com/pt/games/14184086618/Obby-But-You-re-On-a-Bike", icon:"https://tr.rbxcdn.com/180DAY-d4f16fa3b65a609fe426f56eb7d52712/512/512/Image/Png/noFilter"},
+      {id:"370731277", title:"MeepCity", url:"https://www.roblox.com/games/370731277/MeepCity", icon:"https://tr.rbxcdn.com/180DAY-731dbe3846054b35c2407d2d128f4701/512/512/Image/Png/noFilter"},
+      {id:"306952222", title:"Survive The Epic Disasters", url:"https://www.roblox.com/games/306952222/Survive-the-Epic-Disasters", icon:"https://tr.rbxcdn.com/180DAY-2f208d014603e83d097a3811846608d8/512/512/Image/Png/noFilter"},
+      {id:"2551991523", title:"Broken Bones IV", url:"https://www.roblox.com/games/2551991523/Broken-Bones-IV", icon:"https://tr.rbxcdn.com/180DAY-e8e0c606aa87b8a3e32ee1bef57a2f3a/512/512/Image/Png/noFilter"},
+      {id:"10782471256", title:"Obby Leader", url:"https://www.roblox.com/games/10782471256/Obby-Leader", icon:"https://tr.rbxcdn.com/180DAY-1214fc9c7bb46d6f4a8bde023b85f7b4/512/512/Image/Png/noFilter"},
+      {id:"128640440410919", title:"Evade Asgore As Dess", url:"https://www.roblox.com/games/128640440410919/Evade-Asgore-As-Dess", icon:"https://tr.rbxcdn.com/180DAY-b860bd368265e7d9e9a8533883143fd5/512/512/Image/Png/noFilter"},
+      {id:"9578901194", title:"Woman Repellant", url:"https://www.roblox.com/games/9578901194/Woman-Repellant", icon:"https://tr.rbxcdn.com/180DAY-8d7a3bd197e7e93c72659588ee01d284/512/512/Image/Png/noFilter"},
+      {id:"100716168703661", title:"MISIDE DEMO", url:"https://www.roblox.com/games/100716168703661/MISIDE-DEMO", icon:"https://tr.rbxcdn.com/180DAY-68bddc8405279ff438b21ac12fac083f/512/512/Image/Png/noFilter"}
+    ]
+  },
+  view: 'grid'
+};/*DEFAULT_END*/
+
+const KEY = 'roblox-ranking-v2';
+
+function load() {
+  try {
+    const r = localStorage.getItem(KEY);
+    if (r) {
+      const s = JSON.parse(r);
+      if ((s.rev || 0) >= (DEFAULT.rev || 0)) return s;
+    }
+  } catch(e) {}
+  return structuredClone(DEFAULT);
+}
+
+function save() {
+  state.rev = Date.now();
+  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e) {}
+}
+
+let state = load();
+let draggedId = null;
+let menuGameId = null;
+let menuCatId = null;
+let modalMode = null; // 'create' | 'rename' | 'color'
+let modalCatId = null;
+let modalGameId = null;
+let selectedColor = COLORS[0];
+
+// ---------- RENDER ----------
+function render() {
+  document.body.classList.toggle('view-list', state.view === 'list');
+  document.getElementById('btn-grid').classList.toggle('active', state.view === 'grid');
+  document.getElementById('btn-list').classList.toggle('active', state.view === 'list');
+
+  const main = document.getElementById('main');
+  main.innerHTML = '';
+
+  state.categories.forEach(cat => {
+    const games = state.games[cat.id] || [];
+    const section = document.createElement('section');
+    section.className = 'category';
+    section.dataset.cat = cat.id;
+
+    section.innerHTML = `
+      <div class="cat-header">
+        <span class="cat-color" style="background:${cat.color}"></span>
+        <span class="cat-name" data-cat="${cat.id}">${esc(cat.name)}</span>
+        <span class="cat-count">${games.length} jogo${games.length !== 1 ? 's' : ''}</span>
+        <div class="cat-actions">
+          <button type="button" data-cat-menu="${cat.id}" title="Opções">⋯</button>
+        </div>
+      </div>
+      <div class="grid" data-cat="${cat.id}"></div>
+    `;
+
+    const grid = section.querySelector('.grid');
+    if (games.length === 0) {
+      grid.innerHTML = '<div class="empty">Arraste jogos para cá</div>';
+    } else {
+      games.forEach((g, i) => grid.appendChild(createCard(g, cat, i + 1)));
+    }
+
+    // drop handlers
+    grid.addEventListener('dragover', e => {
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'move';
+      grid.classList.add('drag-over');
+    });
+    grid.addEventListener('dragleave', e => {
+      if (!grid.contains(e.relatedTarget)) grid.classList.remove('drag-over');
+    });
+    grid.addEventListener('drop', e => {
+      e.preventDefault();
+      grid.classList.remove('drag-over');
+      const id = e.dataTransfer.getData('text/plain') || draggedId;
+      if (!id) return;
+      const cards = [...grid.querySelectorAll('.game-card:not(.dragging)')];
+      let idx = cards.length;
+      for (let i = 0; i < cards.length; i++) {
+        const r = cards[i].getBoundingClientRect();
+        if (e.clientY < r.top + r.height / 2) { idx = i; break; }
+      }
+      moveGame(id, cat.id, idx);
+    });
+
+    main.appendChild(section);
+  });
+}
+
+function createCard(game, cat, index) {
+  const a = document.createElement('a');
+  a.className = 'game-card';
+  a.href = game.url;
+  a.target = '_blank';
+  a.draggable = true;
+  a.dataset.id = game.id;
+  a.style.setProperty('--accent', cat.color);
+  a.innerHTML = `
+    <span class="idx">${index}</span>
+    <img src="${esc(game.icon || ph(game.title))}" alt="${esc(game.title)}" loading="lazy">
+    <div class="info">
+      <h3>${esc(game.title)}</h3>
+      <button class="move-btn" type="button" title="Mover">⋮</button>
+    </div>
+  `;
+
+  a.querySelector('img').addEventListener('error', ev => { ev.target.src = ph(game.title); }, { once: true });
+  a.addEventListener('click', e => {
+    if (e.target.closest('.move-btn') || a.classList.contains('dragging')) e.preventDefault();
+  });
+  a.addEventListener('dragstart', e => {
+    draggedId = game.id;
+    a.classList.add('dragging');
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', game.id);
+  });
+  a.addEventListener('dragend', () => {
+    a.classList.remove('dragging');
+    draggedId = null;
+    document.querySelectorAll('.grid').forEach(g => g.classList.remove('drag-over'));
+  });
+  a.querySelector('.move-btn').addEventListener('click', e => {
+    e.preventDefault();
+    e.stopPropagation();
+    openMoveMenu(e.currentTarget, game.id);
+  });
+  return a;
+}
+
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ---------- DATA OPS ----------
+function findGame(id) {
+  for (const cat of state.categories) {
+    const list = state.games[cat.id] || [];
+    const idx = list.findIndex(g => g.id === id);
+    if (idx !== -1) return { catId: cat.id, idx, game: list[idx] };
+  }
+  return null;
+}
+
+function moveGame(id, toCatId, toIndex = null) {
+  const found = findGame(id);
+  if (!found) return;
+  if (found.catId === toCatId && toIndex === null) return;
+  const [game] = state.games[found.catId].splice(found.idx, 1);
+  if (!state.games[toCatId]) state.games[toCatId] = [];
+  if (toIndex === null || toIndex >= state.games[toCatId].length) {
+    state.games[toCatId].push(game);
+  } else {
+    // adjust index if moving within same list after removal
+    let insert = toIndex;
+    if (found.catId === toCatId && found.idx < toIndex) insert--;
+    state.games[toCatId].splice(Math.max(0, insert), 0, game);
+  }
+  save();
+  render();
+}
+
+// ---------- VIEW TOGGLE ----------
+document.getElementById('btn-grid').addEventListener('click', () => {
+  state.view = 'grid'; save(); render();
+});
+document.getElementById('btn-list').addEventListener('click', () => {
+  state.view = 'list'; save(); render();
+});
+
+// ---------- MOVE MENU ----------
+const moveMenu = document.getElementById('move-menu');
+
+function openMoveMenu(btn, id) {
+  menuGameId = id;
+  const targets = document.getElementById('move-targets');
+  targets.innerHTML = '';
+  state.categories.forEach(cat => {
+    const b = document.createElement('button');
+    b.innerHTML = `<span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${cat.color};margin-right:8px"></span>${esc(cat.name)}`;
+    b.dataset.to = cat.id;
+    targets.appendChild(b);
+  });
+  const rect = btn.getBoundingClientRect();
+  moveMenu.style.left = Math.min(rect.left, window.innerWidth - 200) + 'px';
+  moveMenu.style.top = Math.min(rect.bottom + 6, window.innerHeight - 200) + 'px';
+  moveMenu.classList.add('open');
+  catMenu.classList.remove('open');
+}
+
+moveMenu.addEventListener('click', e => {
+  const btn = e.target.closest('button');
+  if (!btn || !menuGameId) return;
+  const gid = menuGameId;
+  if (btn.dataset.to) {
+    moveGame(gid, btn.dataset.to);
+  } else if (btn.dataset.action === 'open') {
+    const f = findGame(gid);
+    if (f) window.open(f.game.url, '_blank');
+  } else if (btn.dataset.action === 'rename') {
+    closeMenus();
+    openGameRename(gid);
+    return;
+  } else if (btn.dataset.action === 'remove') {
+    removeGame(gid);
+  }
+  closeMenus();
+});
+
+// ---------- CATEGORY MENU ----------
+const catMenu = document.getElementById('cat-menu');
+
+document.getElementById('main').addEventListener('click', e => {
+  const btn = e.target.closest('[data-cat-menu]');
+  if (btn) {
+    e.stopPropagation();
+    menuCatId = btn.dataset.catMenu;
+    const rect = btn.getBoundingClientRect();
+    catMenu.style.left = Math.min(rect.left, window.innerWidth - 180) + 'px';
+    catMenu.style.top = (rect.bottom + 4) + 'px';
+    catMenu.classList.add('open');
+    moveMenu.classList.remove('open');
+    return;
+  }
+  // rename by clicking name
+  const nameEl = e.target.closest('.cat-name');
+  if (nameEl) {
+    openModal('rename', nameEl.dataset.cat);
+  }
+});
+
+catMenu.addEventListener('click', e => {
+  const btn = e.target.closest('button');
+  if (!btn || !menuCatId) return;
+  const action = btn.dataset.action;
+  if (action === 'rename') openModal('rename', menuCatId);
+  else if (action === 'color') openModal('color', menuCatId);
+  else if (action === 'delete') {
+    const cat = state.categories.find(c => c.id === menuCatId);
+    if (!cat) return;
+    if (state.categories.length <= 1) {
+      alert('Precisa ter pelo menos 1 categoria.');
+      return;
+    }
+    if (!confirm(`Excluir a categoria "${cat.name}"?\nOs jogos dela vão para a primeira categoria.`)) return;
+    const games = state.games[menuCatId] || [];
+    const first = state.categories.find(c => c.id !== menuCatId);
+    if (first) {
+      if (!state.games[first.id]) state.games[first.id] = [];
+      state.games[first.id].push(...games);
+    }
+    delete state.games[menuCatId];
+    state.categories = state.categories.filter(c => c.id !== menuCatId);
+    save();
+    render();
+  }
+  closeMenus();
+});
+
+function closeMenus() {
+  moveMenu.classList.remove('open');
+  catMenu.classList.remove('open');
+  menuGameId = null;
+  menuCatId = null;
+}
+document.addEventListener('click', e => {
+  if (!moveMenu.contains(e.target) && !e.target.closest('.move-btn') &&
+      !catMenu.contains(e.target) && !e.target.closest('[data-cat-menu]')) {
+    closeMenus();
+  }
+});
+
+// ---------- MODAL ----------
+const modal = document.getElementById('modal');
+const modalName = document.getElementById('modal-name');
+const colorRow = document.getElementById('color-row');
+
+function openModal(mode, catId = null) {
+  modalMode = mode;
+  modalCatId = catId;
+  closeMenus();
+  colorRow.style.display = '';
+  colorRow.previousElementSibling.style.display = '';
+  modalName.maxLength = 40;
+
+  if (mode === 'create') {
+    document.getElementById('modal-title').textContent = 'Nova categoria';
+    modalName.value = '';
+    modalName.style.display = '';
+    modalName.previousElementSibling.style.display = '';
+    selectedColor = COLORS[Math.floor(Math.random() * COLORS.length)];
+  } else if (mode === 'rename') {
+    const cat = state.categories.find(c => c.id === catId);
+    document.getElementById('modal-title').textContent = 'Renomear categoria';
+    modalName.value = cat ? cat.name : '';
+    modalName.style.display = '';
+    modalName.previousElementSibling.style.display = '';
+    selectedColor = cat ? cat.color : COLORS[0];
+  } else if (mode === 'color') {
+    const cat = state.categories.find(c => c.id === catId);
+    document.getElementById('modal-title').textContent = 'Mudar cor';
+    modalName.style.display = 'none';
+    modalName.previousElementSibling.style.display = 'none';
+    selectedColor = cat ? cat.color : COLORS[0];
+  }
+
+  colorRow.innerHTML = '';
+  COLORS.forEach(c => {
+    const s = document.createElement('button');
+    s.type = 'button';
+    s.className = 'color-swatch' + (c === selectedColor ? ' selected' : '');
+    s.style.background = c;
+    s.addEventListener('click', () => {
+      selectedColor = c;
+      colorRow.querySelectorAll('.color-swatch').forEach(el => el.classList.remove('selected'));
+      s.classList.add('selected');
+    });
+    colorRow.appendChild(s);
+  });
+
+  modal.classList.add('open');
+  if (mode !== 'color') setTimeout(() => modalName.focus(), 50);
+}
+
+function closeModal() {
+  modal.classList.remove('open');
+  modalMode = null;
+  modalCatId = null;
+}
+
+document.getElementById('modal-cancel').addEventListener('click', closeModal);
+modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+
+document.getElementById('modal-save').addEventListener('click', () => {
+  if (modalMode === 'renameGame') {
+    const name = modalName.value.trim();
+    if (!name) { modalName.focus(); return; }
+    const f = findGame(modalGameId);
+    if (f) { f.game.title = name; save(); render(); }
+  } else if (modalMode === 'create') {
+    const name = modalName.value.trim();
+    if (!name) { modalName.focus(); return; }
+    const id = 'cat_' + Date.now();
+    state.categories.push({ id, name, color: selectedColor });
+    state.games[id] = [];
+    save();
+    render();
+  } else if (modalMode === 'rename') {
+    const name = modalName.value.trim();
+    if (!name) { modalName.focus(); return; }
+    const cat = state.categories.find(c => c.id === modalCatId);
+    if (cat) {
+      cat.name = name;
+      cat.color = selectedColor;
+      save();
+      render();
+    }
+  } else if (modalMode === 'color') {
+    const cat = state.categories.find(c => c.id === modalCatId);
+    if (cat) {
+      cat.color = selectedColor;
+      save();
+      render();
+    }
+  }
+  closeModal();
+});
+
+modalName.addEventListener('keydown', e => {
+  if (e.key === 'Enter') document.getElementById('modal-save').click();
+  if (e.key === 'Escape') closeModal();
+});
+
+// ---------- TOOLBAR ----------
+document.getElementById('btn-new-cat').addEventListener('click', () => openModal('create'));
+
+document.getElementById('btn-reset').addEventListener('click', () => {
+  if (confirm('Resetar tudo para o ranking original?\nCategorias e mudanças serão apagadas.')) {
+    state = structuredClone(DEFAULT);
+    save();
+    render();
+  }
+});
+
+document.getElementById('btn-export').addEventListener('click', () => {
+  let text = '';
+  state.categories.forEach(cat => {
+    text += `=== ${cat.name} ===\n`;
+    (state.games[cat.id] || []).forEach(g => {
+      text += `${g.title} — ${g.url}\n`;
+    });
+    text += '\n';
+  });
+  navigator.clipboard.writeText(text).then(() => {
+    alert('Lista copiada!');
+  }).catch(() => prompt('Copie:', text));
+});
+
+render();
+
+// ---------- TOAST ----------
+let toastTimer = null;
+function toast(msg, actLabel, actFn, ms = 6000) {
+  const t = document.getElementById('toast');
+  const act = document.getElementById('toast-act');
+  document.getElementById('toast-msg').textContent = msg;
+  if (actLabel) {
+    act.style.display = '';
+    act.textContent = actLabel;
+    act.onclick = () => { t.classList.remove('show'); actFn && actFn(); };
+  } else {
+    act.style.display = 'none';
+    act.onclick = null;
+  }
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), ms);
+}
+
+// ---------- PLACEHOLDER ICON ----------
+function ph(title) {
+  const ch = (String(title || '?').trim()[0] || '?').toUpperCase();
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#1c1c28"/><text x="50" y="50" font-family="Arial,sans-serif" font-size="46" font-weight="700" fill="#a78bfa" text-anchor="middle" dominant-baseline="central">${ch.replace(/[<&>]/g, '?')}</text></svg>`;
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+}
+
+// ---------- ROBLOX LOOKUP ----------
+function parseRobloxLink(line) {
+  line = line.trim();
+  if (!line) return null;
+  if (/^\d{3,}$/.test(line)) return { id: line, slug: '' };
+  let m = line.match(/roblox\.com\/(?:[a-z]{2}(?:-[a-z]{2})?\/)?games\/(\d+)(?:\/([^?#\s\/]*))?/i);
+  if (m) return { id: m[1], slug: m[2] || '' };
+  m = line.match(/[?&]placeId=(\d+)/i);
+  if (m) return { id: m[1], slug: '' };
+  return null;
+}
+function slugToTitle(slug) {
+  if (!slug) return '';
+  let t = slug;
+  try { t = decodeURIComponent(slug); } catch (e) {}
+  return t.replace(/-+/g, ' ').trim().split(' ')
+    .map(w => w ? w[0].toUpperCase() + w.slice(1) : w).join(' ');
+}
+async function fetchJson(urls) {
+  for (const u of urls) {
+    try {
+      const c = new AbortController();
+      const t = setTimeout(() => c.abort(), 7000);
+      const r = await fetch(u, { signal: c.signal });
+      clearTimeout(t);
+      if (r.ok) return await r.json();
+    } catch (e) {}
+  }
+  return null;
+}
+async function fetchIcon(id) {
+  const q = `/v1/places/gameicons?placeIds=${id}&returnPolicy=PlaceHolder&size=512x512&format=Png&isCircular=false`;
+  const j = await fetchJson(['https://thumbnails.roblox.com' + q, 'https://thumbnails.roproxy.com' + q]);
+  const d = j && j.data && j.data[0];
+  return (d && d.imageUrl) || '';
+}
+async function fetchTitle(id) {
+  const u = await fetchJson([
+    `https://apis.roblox.com/universes/v1/places/${id}/universe`,
+    `https://apis.roproxy.com/universes/v1/places/${id}/universe`
+  ]);
+  if (!u || !u.universeId) return '';
+  const g = await fetchJson([
+    `https://games.roblox.com/v1/games?universeIds=${u.universeId}`,
+    `https://games.roproxy.com/v1/games?universeIds=${u.universeId}`
+  ]);
+  return (g && g.data && g.data[0] && g.data[0].name) || '';
+}
+async function enrichGame(id, { withTitle }) {
+  const [icon, title] = await Promise.all([fetchIcon(id), withTitle ? fetchTitle(id) : Promise.resolve('')]);
+  const f = findGame(id);
+  if (!f) return false;
+  let changed = false;
+  if (icon && !f.game.icon) { f.game.icon = icon; changed = true; }
+  if (title) { f.game.title = title; changed = true; }
+  if (changed) { save(); render(); }
+  return changed;
+}
+
+// ---------- ADD GAMES ----------
+const addModal = document.getElementById('add-modal');
+const addLinks = document.getElementById('add-links');
+const addCat = document.getElementById('add-cat');
+const addHint = document.getElementById('add-hint');
+function openAddModal() {
+  closeMenus();
+  addCat.innerHTML = '';
+  state.categories.forEach(c => {
+    const o = document.createElement('option');
+    o.value = c.id; o.textContent = c.name;
+    addCat.appendChild(o);
+  });
+  addLinks.value = '';
+  addHint.className = 'add-hint';
+  addHint.textContent = 'Cole um ou vários links de jogos. Nome e capa são buscados automaticamente.';
+  addModal.classList.add('open');
+  setTimeout(() => addLinks.focus(), 50);
+}
+function closeAddModal() { addModal.classList.remove('open'); }
+document.getElementById('btn-add-game').addEventListener('click', openAddModal);
+document.getElementById('add-cancel').addEventListener('click', closeAddModal);
+addModal.addEventListener('click', e => { if (e.target === addModal) closeAddModal(); });
+addLinks.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeAddModal();
+  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) document.getElementById('add-save').click();
+});
+document.getElementById('add-save').addEventListener('click', () => {
+  const lines = addLinks.value.split(/[\n\s,]+/).filter(Boolean);
+  const catId = addCat.value;
+  const added = [], dup = [], bad = [];
+  lines.forEach(line => {
+    const p = parseRobloxLink(line);
+    if (!p) { bad.push(line); return; }
+    if (findGame(p.id) || added.includes(p.id)) { dup.push(p.id); return; }
+    const title = slugToTitle(p.slug) || ('Jogo ' + p.id);
+    const url = `https://www.roblox.com/games/${p.id}` + (p.slug ? '/' + p.slug : '');
+    if (!state.games[catId]) state.games[catId] = [];
+    state.games[catId].push({ id: p.id, title, url, icon: '' });
+    added.push(p.id);
+  });
+  if (!added.length) {
+    addHint.className = 'add-hint err';
+    addHint.textContent = bad.length
+      ? 'Link não reconhecido. Use o link da página do jogo (roblox.com/games/…).'
+      : (dup.length ? 'Esse(s) jogo(s) já estão na lista.' : 'Cole pelo menos um link.');
+    return;
+  }
+  save(); render(); closeAddModal();
+  let msg = `${added.length} jogo${added.length > 1 ? 's' : ''} adicionado${added.length > 1 ? 's' : ''}`;
+  if (dup.length) msg += ` · ${dup.length} já existia${dup.length > 1 ? 'm' : ''}`;
+  if (bad.length) msg += ` · ${bad.length} link inválido${bad.length > 1 ? 's' : ''}`;
+  toast(msg);
+  added.forEach(id => {
+    const hadSlug = !!(findGame(id) && !/^Jogo \d+$/.test(findGame(id).game.title));
+    enrichGame(id, { withTitle: true });
+  });
+});
+
+// ---------- RENAME / REMOVE GAME ----------
+function openGameRename(id) {
+  const f = findGame(id);
+  if (!f) return;
+  modalMode = 'renameGame';
+  modalGameId = id;
+  document.getElementById('modal-title').textContent = 'Renomear jogo';
+  modalName.maxLength = 80;
+  modalName.value = f.game.title;
+  modalName.style.display = '';
+  modalName.previousElementSibling.style.display = '';
+  colorRow.style.display = 'none';
+  colorRow.previousElementSibling.style.display = 'none';
+  modal.classList.add('open');
+  setTimeout(() => { modalName.focus(); modalName.select(); }, 50);
+}
+function removeGame(id) {
+  const f = findGame(id);
+  if (!f) return;
+  const [game] = state.games[f.catId].splice(f.idx, 1);
+  save(); render();
+  toast(`“${game.title}” removido`, 'Desfazer', () => {
+    if (!state.games[f.catId]) state.games[f.catId] = [];
+    state.games[f.catId].splice(f.idx, 0, game);
+    save(); render();
+  });
+}
+
+// ---------- DOWNLOAD HTML ----------
+function buildHtml() {
+  const clone = document.documentElement.cloneNode(true);
+  clone.querySelector('#main').innerHTML = '';
+  clone.querySelector('#move-targets').innerHTML = '';
+  clone.querySelector('#color-row').innerHTML = '';
+  clone.querySelector('#add-cat').innerHTML = '';
+  clone.querySelectorAll('input').forEach(i => i.removeAttribute('value'));
+  clone.querySelectorAll('.open, .show').forEach(el => el.classList.remove('open', 'show'));
+  clone.querySelector('body').removeAttribute('class');
+  const snap = JSON.stringify(Object.assign({}, state, { rev: Date.now() }), null, 2).replace(/</g, '\\u003c');
+  const sc = clone.querySelector('#app-script');
+  sc.textContent = sc.textContent.replace(
+    /\/\*DEFAULT_START\*\/[\s\S]*?\/\*DEFAULT_END\*\//,
+    () => '/*DEFAULT_START*/const DEFAULT = ' + snap + ';/*DEFAULT_END*/'
+  );
+  return '<!DOCTYPE html>\n' + clone.outerHTML;
+}
+function copyText(text) {
+  const done = () => toast('HTML copiado! Cole num arquivo .html e salve.');
+  const fallback = () => {
+    const ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); done(); } catch (e) { toast('Não foi possível copiar.'); }
+    ta.remove();
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done).catch(fallback);
+  else fallback();
+}
+document.getElementById('btn-download').addEventListener('click', () => {
+  const html = buildHtml();
+  try {
+    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'roblox-ranking.html';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+    toast('Baixando roblox-ranking.html… Não baixou?', 'Copiar HTML', () => copyText(html), 9000);
+  } catch (e) {
+    copyText(html);
+  }
+});
+
+// ---------- PUBLISH TO GITHUB ----------
+const GH_KEY = 'roblox-ranking-gh';
+function ghLoad() {
+  try { return JSON.parse(localStorage.getItem(GH_KEY)) || {}; } catch (e) { return {}; }
+}
+function ghStore(c) { try { localStorage.setItem(GH_KEY, JSON.stringify(c)); } catch (e) {} }
+const ghModal = document.getElementById('gh-modal');
+function openGhModal() {
+  const c = ghLoad();
+  document.getElementById('gh-repo').value = c.repo || '';
+  document.getElementById('gh-branch').value = c.branch || 'main';
+  document.getElementById('gh-path').value = c.path || 'index.html';
+  document.getElementById('gh-token').value = c.token || '';
+  ghModal.classList.add('open');
+}
+function utf8ToBase64(str) {
+  const bytes = new TextEncoder().encode(str);
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return btoa(bin);
+}
+async function publishToGithub() {
+  const c = ghLoad();
+  if (!c.repo || !c.token) { openGhModal(); return; }
+  const branch = c.branch || 'main', path = (c.path || 'index.html').replace(/^\/+/, '');
+  const api = `https://api.github.com/repos/${c.repo}/contents/${path.split('/').map(encodeURIComponent).join('/')}`;
+  const headers = { 'Authorization': 'Bearer ' + c.token, 'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' };
+  const btn = document.getElementById('btn-publish');
+  btn.disabled = true;
+  toast('Publicando…', null, null, 30000);
+  try {
+    let sha;
+    const g = await fetch(`${api}?ref=${encodeURIComponent(branch)}`, { headers });
+    if (g.ok) sha = (await g.json()).sha;
+    else if (g.status === 401 || g.status === 403) throw new Error('Token inválido ou sem permissão de escrita neste repositório.');
+    const body = { message: 'Atualiza ranking', content: utf8ToBase64(buildHtml()), branch };
+    if (sha) body.sha = sha;
+    const r = await fetch(api, { method: 'PUT', headers: Object.assign({ 'Content-Type': 'application/json' }, headers), body: JSON.stringify(body) });
+    if (r.status === 401 || r.status === 403) throw new Error('Token inválido ou sem permissão de escrita neste repositório.');
+    if (r.status === 404) throw new Error('Repositório ou branch não encontrado. Confira o nome em ⚙.');
+    if (!r.ok) throw new Error('GitHub respondeu com erro ' + r.status + '.');
+    toast('Publicado! O site atualiza em ~1 minuto.', null, null, 8000);
+  } catch (e) {
+    toast(e.message && !/Failed to fetch/i.test(e.message) ? e.message : 'Não foi possível falar com o GitHub (sem internet ou bloqueado aqui).', 'Configurar', openGhModal, 9000);
+  } finally {
+    btn.disabled = false;
+  }
+}
+document.getElementById('btn-publish').addEventListener('click', publishToGithub);
+document.getElementById('btn-gh-cfg').addEventListener('click', openGhModal);
+document.getElementById('gh-cancel').addEventListener('click', () => ghModal.classList.remove('open'));
+ghModal.addEventListener('click', e => { if (e.target === ghModal) ghModal.classList.remove('open'); });
+document.getElementById('gh-save').addEventListener('click', () => {
+  const repo = document.getElementById('gh-repo').value.trim().replace(/^https?:\/\/github\.com\//i, '').replace(/\.git$/, '').replace(/\/+$/, '');
+  const token = document.getElementById('gh-token').value.trim();
+  if (!/^[\w.-]+\/[\w.-]+$/.test(repo) || !token) { toast('Preencha o repositório (usuario/nome) e o token.'); return; }
+  ghStore({ repo, token,
+    branch: document.getElementById('gh-branch').value.trim() || 'main',
+    path: document.getElementById('gh-path').value.trim() || 'index.html' });
+  ghModal.classList.remove('open');
+  publishToGithub();
+});
+
+// ---------- INIT ----------
+state.games && Object.keys(state.games).forEach(cid => (state.games[cid] || []).forEach(g => {
+  if (!g.icon) enrichGame(g.id, { withTitle: false });
+}));
+</script>
+</body>
+</html>
